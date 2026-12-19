@@ -84,8 +84,8 @@ set(WOLFSSL_HARDEN yes CACHE STRING "" FORCE)
 set(WOLFSSL_ERROR_STRINGS yes CACHE STRING "" FORCE)
 
 FetchContent_Declare(wolfssl
-        URL https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.2-stable.tar.gz
-        URL_HASH SHA256=2f4ef3d4fd387a9b3191d36a6316d69116c46ff69bb9583b6c82b36d7b8ca114
+        URL https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.6-stable.tar.gz
+        URL_HASH SHA256=e22c032dd03c637f27907b56284d5f17cd3d811ec149fe25cefc6909179a56a2
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(wolfssl)

@@ -351,6 +351,8 @@ public:
 
     ~Impl() {
         wipe(cookie_secret_);
+        wipe(previous_cookie_secret_);
+        has_previous_cookie_secret_ = false;
     }
 
     std::optional<PreparedWolfSslServerSession> process_datagram(
@@ -388,12 +390,12 @@ public:
         }
 
         // wolfDTLS_accept_stateless does more than validate the cookie before
-        // returning WOLFSSL_SUCCESS. In wolfSSL 5.9.2 it lets ProcessReply
-        // continue through the stateful ClientHello parser, where
-        // CheckPreSharedKeys/DoPreSharedKeys constant-time verifies the PSK
-        // binder. BAD_BINDER and PSK_KEY_ERROR therefore take the fatal path
-        // below and never become a PreparedWolfSslServerSession. Keep this
-        // property explicit: a cookie alone is not an authentication token.
+        // returning WOLFSSL_SUCCESS. It lets ProcessReply continue through the
+        // stateful ClientHello parser, where CheckPreSharedKeys/DoPreSharedKeys
+        // constant-time verifies the PSK binder. BAD_BINDER and PSK_KEY_ERROR
+        // therefore take the fatal path below and never become a
+        // PreparedWolfSslServerSession. Keep this property explicit: a cookie
+        // alone is not an authentication token.
         const int result = wolfDTLS_accept_stateless(listener_.get());
         if (result == WOLFSSL_SUCCESS) {
             SslPtr replacement = make_listener();
@@ -468,6 +470,16 @@ private:
             throw std::runtime_error(
                 "wolfSSL could not enable address-bound DTLS cookies");
         }
+        // Issue cookies with the current secret; keep the previous secret as
+        // verify-only so in-flight cookies survive one rotation (N-1 window).
+        if (has_previous_cookie_secret_ &&
+            wolfSSL_set_hrr_cookie_secret_secondary(
+                listener.get(), previous_cookie_secret_.data(),
+                static_cast<unsigned int>(previous_cookie_secret_.size())) !=
+                WOLFSSL_SUCCESS) {
+            throw std::runtime_error(
+                "wolfSSL could not install previous DTLS cookie secret");
+        }
         wolfSSL_SSLDisableRead(listener.get());
         return listener;
     }
@@ -480,6 +492,10 @@ private:
 
         std::array<std::uint8_t, 32> next_secret{};
         fill_random(next_secret);
+        // Drop N-2, keep the outgoing current secret as N-1 for one lifetime.
+        wipe(previous_cookie_secret_);
+        previous_cookie_secret_ = cookie_secret_;
+        has_previous_cookie_secret_ = true;
         wipe(cookie_secret_);
         cookie_secret_ = next_secret;
         wipe(next_secret);
@@ -494,6 +510,8 @@ private:
     std::shared_ptr<PskMaterial> psk_material_;
     SslPtr listener_;
     std::array<std::uint8_t, 32> cookie_secret_{};
+    std::array<std::uint8_t, 32> previous_cookie_secret_{};
+    bool has_previous_cookie_secret_{false};
     std::chrono::steady_clock::time_point last_cookie_rotation_{};
     sockaddr_storage current_peer_{};
     int current_peer_length_{0};
