@@ -1403,6 +1403,15 @@ void VpnServer::udpDispatchLoop() {
 
         // Unknown tuples stay allocation-light until wolfSSL verifies a
         // peer-address-bound HRR cookie and the TLS 1.3 PSK ClientHello.
+        // Refuse admission CPU when the peer map is already saturated; the
+        // known-peer path above is unaffected.
+        {
+            std::lock_guard<std::mutex> lock(udp_peers_mutex_);
+            if (!running_.load(std::memory_order_acquire) ||
+                udp_peers_.size() >= kMaximumUdpPeers) {
+                continue;
+            }
+        }
         if (!allowUdpStatelessAttempt(source) || !udp_cookie_gate_) {
             continue;
         }
