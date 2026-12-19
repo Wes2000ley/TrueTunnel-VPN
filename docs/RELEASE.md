@@ -80,7 +80,7 @@ debug symbols are not release payloads.
 ## Licensing
 
 TrueTunnel's source is MIT/GPLv2 as described in `LICENSE`. The default build
-statically links wolfSSL 5.9.2, which is available under GPLv3 or a commercial
+statically links wolfSSL 5.9.6, which is available under GPLv3 or a commercial
 license. Confirm the selected wolfSSL terms before redistribution and ship the
 `licenses/` directory, `NOTICE`, and `THIRD_PARTY.md`. Corresponding Source
 obligations for GPLv3 redistribution remain the distributor's responsibility.
