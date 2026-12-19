@@ -21,7 +21,6 @@
 #include <string>
 #include <string_view>
 #include <functional>		  //  ← ask() validator
-#include <regex>
 #include <atomic>
 #include <chrono>
 
@@ -166,7 +165,29 @@ bool run_command_hidden(const std::string& command,
 	}
 	const std::filesystem::path executable_path =
 		std::filesystem::path(system_directory.data()) / executable_name;
-	const std::wstring wide_arguments(arguments.begin(), arguments.end());
+	std::wstring wide_arguments;
+	if (!arguments.empty()) {
+		const int required = ::MultiByteToWideChar(
+			CP_UTF8,
+			MB_ERR_INVALID_CHARS,
+			arguments.data(),
+			static_cast<int>(arguments.size()),
+			nullptr,
+			0);
+		if (required <= 0) {
+			return false;
+		}
+		wide_arguments.assign(static_cast<std::size_t>(required), L'\0');
+		if (::MultiByteToWideChar(
+				CP_UTF8,
+				MB_ERR_INVALID_CHARS,
+				arguments.data(),
+				static_cast<int>(arguments.size()),
+				wide_arguments.data(),
+				required) != required) {
+			return false;
+		}
+	}
 	const std::wstring wide_command =
 		L"\"" + executable_path.native() + L"\" " + wide_arguments;
 
@@ -239,9 +260,39 @@ bool run_command_hidden(const std::string& command,
 
 
 std::string sanitize_shell_string(const std::string &input) {
-	static const std::regex allowed(R"(^[a-zA-Z0-9 _\.\-#\(\)]{1,128}$)");
-	if (!std::regex_match(input, allowed)) {
+	// Reject shell metacharacters while allowing Unicode letters/digits in
+	// adapter FriendlyNames (validated UTF-8). Used at the netsh boundary.
+	if (input.empty() || input.size() > 128U) {
 		throw std::runtime_error("Unsafe characters in input string for shell command");
+	}
+
+	const int wide_needed = ::MultiByteToWideChar(
+		CP_UTF8,
+		MB_ERR_INVALID_CHARS,
+		input.data(),
+		static_cast<int>(input.size()),
+		nullptr,
+		0);
+	if (wide_needed <= 0) {
+		throw std::runtime_error("Unsafe characters in input string for shell command");
+	}
+
+	for (const unsigned char ch : input) {
+		switch (ch) {
+		case '&': case '|': case ';': case '>': case '<':
+		case '`': case '$': case '"': case '\'': case '\\':
+		case '!': case '\n': case '\r': case '\0': case '^':
+		case '%': case '*': case '?': case '~':
+		case '{': case '}': case '[': case ']':
+			throw std::runtime_error(
+				"Unsafe characters in input string for shell command");
+		default:
+			break;
+		}
+		if (ch < 0x20U || ch == 0x7FU) {
+			throw std::runtime_error(
+				"Unsafe characters in input string for shell command");
+		}
 	}
 	return input;
 }
