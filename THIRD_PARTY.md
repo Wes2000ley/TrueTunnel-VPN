@@ -8,7 +8,7 @@ terms that apply to their exact build and distribution.
 - Version: 5.9.6 (`v5.9.6-stable`)
 - Repository: https://github.com/wolfSSL/wolfssl
 - Source archive: https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.6-stable.tar.gz
-- Archive SHA-256: `2f4ef3d4fd387a9b3191d36a6316d69116c46ff69bb9583b6c82b36d7b8ca114`
+- Archive SHA-256: `e22c032dd03c637f27907b56284d5f17cd3d811ec149fe25cefc6909179a56a2`
 - License: GPLv3, or a separate commercial license from wolfSSL Inc.
 - Purpose: statically linked DTLS 1.3 and WolfCrypt implementation for UDP.
 
