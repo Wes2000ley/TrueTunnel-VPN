@@ -179,7 +179,7 @@ no Wintun adapter depends on it.
 ## Licensing
 
 TrueTunnel source is available under MIT or GPLv2, as described in `LICENSE`.
-The default build statically links wolfSSL 5.9.2, which is GPLv3 or commercial;
+The default build statically links wolfSSL 5.9.6, which is GPLv3 or commercial;
 redistribution of the combined binary must follow the applicable wolfSSL terms.
 See [`NOTICE`](NOTICE), [`THIRD_PARTY.md`](THIRD_PARTY.md), and the packaged
 `licenses/` directory. This summary is not legal advice.
