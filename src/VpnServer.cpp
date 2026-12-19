@@ -568,7 +568,7 @@ void VpnServer::setupServer()
     gateway_    = "10.10.100.1";
 
 	adaptername_  = validate_wintun_adapter_name(adaptername_);
-	real_adapter_ = sanitize_shell_string(real_adapter_);
+	// Resolve by LUID first so localized FriendlyNames are not ASCII-gated.
 	real_adapter_luid_ = ResolveNetworkAdapterLuid(
 		real_adapter_, expected_real_adapter_luid_);
 	real_adapter_luid_pinned_ = true;
