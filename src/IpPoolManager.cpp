@@ -8,10 +8,18 @@ IpPoolManager::IpPoolManager() {
 
 std::optional<std::string> IpPoolManager::assignTentative(const std::string& client_id) {
 	std::lock_guard lock(mutex_);
+	auto existing = assigned_ips_.find(client_id);
+	if (existing != assigned_ips_.end()) {
+		auto pool_it = ip_pool_.find(existing->second);
+		if (pool_it != ip_pool_.end()) {
+			pool_it->second = IpStatus::Available;
+		}
+		assigned_ips_.erase(existing);
+	}
 	for (auto& [ip, status] : ip_pool_) {
 		if (status == IpStatus::Available) {
 			status = IpStatus::Tentative;
-			assigned_ips_[client_id] = ip;
+			assigned_ips_.emplace(client_id, ip);
 			return ip;
 		}
 	}
@@ -21,18 +29,25 @@ std::optional<std::string> IpPoolManager::assignTentative(const std::string& cli
 bool IpPoolManager::confirm(const std::string& client_id) {
 	std::lock_guard lock(mutex_);
 	auto it = assigned_ips_.find(client_id);
-	if (it != assigned_ips_.end()) {
-		ip_pool_[it->second] = IpStatus::Confirmed;
-		return true;
+	if (it == assigned_ips_.end()) {
+		return false;
 	}
-	return false;
+	auto pool_it = ip_pool_.find(it->second);
+	if (pool_it == ip_pool_.end() || pool_it->second != IpStatus::Tentative) {
+		return false;
+	}
+	pool_it->second = IpStatus::Confirmed;
+	return true;
 }
 
 void IpPoolManager::release(const std::string& client_id) {
 	std::lock_guard lock(mutex_);
 	auto it = assigned_ips_.find(client_id);
 	if (it != assigned_ips_.end()) {
-		ip_pool_[it->second] = IpStatus::Available;
+		auto pool_it = ip_pool_.find(it->second);
+		if (pool_it != ip_pool_.end()) {
+			pool_it->second = IpStatus::Available;
+		}
 		assigned_ips_.erase(it);
 	}
 }
