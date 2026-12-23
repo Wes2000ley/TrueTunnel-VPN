@@ -37,7 +37,7 @@ security-sensitive deployment.
 
 ![Actual TrueTunnel React desktop in WebView2, with a synthetic adapter and masked test key](docs/images/truetunnel-dashboard.png)
 
-The current release is **[3.1.0](https://github.com/Wes2000ley/TrueTunnel-VPN/releases/tag/v3.1.0)**.
+The current release is **[3.1.0](https://github.com/WesleyAtwell/TrueTunnel-VPN/releases/tag/v3.1.0)**.
 Read the [release notes and known limitations](docs/releases/3.1.0.md), including
 the pending elevated real-network qualification of the new desktop/worker
 boundary. Windows 11 and Windows
@@ -50,7 +50,7 @@ over-the-shoulder elevation as a different administrator is rejected.
 ## Quick start
 
 1. Download `TrueTunnel-3.1.0-windows-x64.zip` from the
-   [release page](https://github.com/Wes2000ley/TrueTunnel-VPN/releases/tag/v3.1.0),
+   [release page](https://github.com/WesleyAtwell/TrueTunnel-VPN/releases/tag/v3.1.0),
    or build `TrueTunnel-<Config>.zip`, and extract it to a
    dedicated directory. Keep `TrueTunnel.exe` and the adjacent `wintun.dll`
    together; do not replace the pinned DLL.

@@ -50,7 +50,7 @@ tests remains pending. See the [release notes](docs/releases/3.1.0-preview.1.md)
 
 - Added HMAC authentication and disconnect controls to the controller and GUI.
 
-[3.1.0]: https://github.com/Wes2000ley/TrueTunnel-VPN/releases/tag/v3.1.0
-[3.1.0-preview.1]: https://github.com/Wes2000ley/TrueTunnel-VPN/releases/tag/v3.1.0-preview.1
-[3.0.0]: https://github.com/Wes2000ley/TrueTunnel-VPN/tree/V3
-[2.2.0]: https://github.com/Wes2000ley/TrueTunnel-VPN/tree/V2.2
+[3.1.0]: https://github.com/WesleyAtwell/TrueTunnel-VPN/releases/tag/v3.1.0
+[3.1.0-preview.1]: https://github.com/WesleyAtwell/TrueTunnel-VPN/releases/tag/v3.1.0-preview.1
+[3.0.0]: https://github.com/WesleyAtwell/TrueTunnel-VPN/tree/V3
+[2.2.0]: https://github.com/WesleyAtwell/TrueTunnel-VPN/tree/V2.2

@@ -10,7 +10,7 @@ body:
         Please describe one focused user problem. Do not include credentials,
         tunnel secrets, private keys, or security-sensitive proof-of-concept
         material. Use the [security
-        policy](https://github.com/Wes2000ley/TrueTunnel-VPN/security/policy)
+        policy](https://github.com/WesleyAtwell/TrueTunnel-VPN/security/policy)
         for vulnerabilities.
   - type: textarea
     id: problem

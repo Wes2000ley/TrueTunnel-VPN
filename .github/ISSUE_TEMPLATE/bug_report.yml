@@ -10,7 +10,7 @@ body:
         Thanks for taking the time to report a defect. Do not use this form for
         a suspected security vulnerability. Do not publish credentials, tunnel
         secrets, private keys, or an exploit; follow the [security
-        policy](https://github.com/Wes2000ley/TrueTunnel-VPN/security/policy)
+        policy](https://github.com/WesleyAtwell/TrueTunnel-VPN/security/policy)
         instead.
   - type: input
     id: version
